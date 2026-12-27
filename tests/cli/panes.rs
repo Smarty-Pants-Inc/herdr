@@ -797,9 +797,16 @@ impl DetectedPiPane {
         let socket_path = runtime_dir.join("herdr.sock");
         let bin_dir = base.join("bin");
         fs::create_dir_all(&bin_dir).unwrap();
-        // A process titled `pi`, so the server detects the pane as Pi.
+        // A process titled `pi`, so the server detects the pane as Pi. On Ubuntu 26.04 `/bin/sleep` is one
+        // program for all coreutils that goes by its own name, so a copy named `pi` ends at once.
         let fake_pi = bin_dir.join("pi");
-        fs::copy("/bin/sleep", &fake_pi).unwrap();
+        let sleep = Path::new("/usr/bin/gnusleep");
+        let sleep = if sleep.exists() {
+            sleep
+        } else {
+            Path::new("/bin/sleep")
+        };
+        fs::copy(sleep, &fake_pi).unwrap();
 
         let herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
         wait_for_socket(&socket_path, Duration::from_secs(5));

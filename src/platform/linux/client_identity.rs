@@ -474,6 +474,7 @@ mod tests {
     use super::*;
     use std::os::fd::AsFd;
     use std::os::unix::net::UnixStream;
+    use std::path::PathBuf;
 
     #[test]
     fn server_path_refuses_when_the_sshd_lookup_helper_is_missing_or_fails() {
@@ -614,6 +615,17 @@ mod tests {
         );
     }
 
+    /// GNU's own program. On Ubuntu 26.04 `/usr/bin/NAME` is one program for all
+    /// coreutils that goes by its own name, so it can't run from a descriptor.
+    fn coreutil(name: &str) -> PathBuf {
+        let gnu = PathBuf::from(format!("/usr/bin/gnu{name}"));
+        if gnu.exists() {
+            gnu
+        } else {
+            PathBuf::from(format!("/usr/bin/{name}"))
+        }
+    }
+
     /// The helper gets the client connection as fd 3 and no other inherited
     /// descriptor, not even one the server left without close-on-exec.
     #[test]
@@ -625,9 +637,10 @@ mod tests {
                 .unwrap()
                 .ino()
         };
+        let program = coreutil("readlink");
         let readlink = |inherited: &[BorrowedFd<'_>]| {
             trusted_command(
-                Path::new("/usr/bin/readlink"),
+                &program,
                 &["/proc/self/fd/3".into()],
                 COMMAND_TIMEOUT,
                 inherited,
@@ -675,7 +688,7 @@ mod tests {
         assert!(leaky > 3);
         let executable = own_executable().unwrap();
         let listing = trusted_command(
-            Path::new("/usr/bin/ls"),
+            &coreutil("ls"),
             &["/proc/self/fd".into()],
             COMMAND_TIMEOUT,
             &[connection.as_fd(), executable.as_fd()],
@@ -752,27 +765,21 @@ mod tests {
     fn trusted_command_uses_open_descriptor_and_fixed_arguments() {
         assert_eq!(
             trusted_command(
-                Path::new("/usr/bin/printf"),
+                &coreutil("printf"),
                 &["%s".into(), "literal;$(touch nope)".into()],
                 COMMAND_TIMEOUT,
                 &[]
             ),
             Some(b"literal;$(touch nope)".to_vec())
         );
-        assert!(trusted_command(
-            Path::new("/usr/bin/sleep"),
-            &["2".into()],
-            COMMAND_TIMEOUT,
-            &[]
-        )
-        .is_none());
+        assert!(trusted_command(&coreutil("sleep"), &["2".into()], COMMAND_TIMEOUT, &[]).is_none());
         assert!(trusted_command(Path::new("/tmp/journalctl"), &[], COMMAND_TIMEOUT, &[]).is_none());
         assert_eq!(
-            trusted_command(Path::new("/usr/bin/env"), &[], COMMAND_TIMEOUT, &[]),
+            trusted_command(&coreutil("env"), &[], COMMAND_TIMEOUT, &[]),
             Some(b"LANG=C\nLC_ALL=C\n".to_vec())
         );
         assert!(trusted_command(
-            Path::new("/usr/bin/head"),
+            &coreutil("head"),
             &[
                 "-c".into(),
                 (OUTPUT_LIMIT + 1).to_string(),
@@ -782,6 +789,6 @@ mod tests {
             &[]
         )
         .is_none());
-        assert!(trusted_command(Path::new("/usr/bin/false"), &[], COMMAND_TIMEOUT, &[]).is_none());
+        assert!(trusted_command(&coreutil("false"), &[], COMMAND_TIMEOUT, &[]).is_none());
     }
 }
