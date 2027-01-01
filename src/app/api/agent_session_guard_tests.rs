@@ -253,9 +253,13 @@ impl Fixture {
         ));
         std::fs::create_dir(&dir).expect("private PTY fixture");
         let executable = dir.join(crate::detect::agent_label(agent));
+        // On Ubuntu 26.04 `/bin/cat` is one program for all coreutils that goes by its own name.
+        let gnu_cat = std::path::Path::new("/usr/bin/gnucat").exists();
         std::fs::copy(
             if socket_reporter {
                 "/usr/bin/python3"
+            } else if gnu_cat {
+                "/usr/bin/gnucat"
             } else {
                 "/bin/cat"
             },
