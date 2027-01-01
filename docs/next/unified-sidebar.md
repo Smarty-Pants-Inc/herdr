@@ -149,11 +149,11 @@ pins do not identify the project. For example, `project=code` may own several
 repositories, while `issues_repo=.../smarty-dev` can track work for another
 product. Prefer assignment project ownership over guessing from issue repo.
 
-The supplied `org.json` has Smarty Pants, Paul/Kate org instances, and keeper
+The supplied `org.json` has Smarty Pants, one org instance per principal, and keeper
 project pins, but none for this repository's lead, and no complete catalog for
 the other orgs.
-Both principals belong under Smarty Pants; do not create separate Paul/Kate
-orgs. Put their root workspaces in an “Org agents” section within that org,
+All principals belong under Smarty Pants; do not create a separate org for each of
+them. Put their root workspaces in an “Org agents” section within that org,
 without pretending they are product lanes. Obtain the keys of the other orgs from
 those orgs' own configuration or explicit owner mapping; never fabricate them.
 
@@ -269,8 +269,8 @@ Illustrative arrangement, not a claim about today's inventory:
 ```text
 Smarty Pants
   Org agents
-    org (Paul)                       [Ryzen 1]
-    org (Kate)                       [Ryzen 1]
+    org (first principal)            [Ryzen 1]
+    org (second principal)           [Ryzen 1]
   Herdr
     herdr-lead                       [Ryzen 1]
     Unified fleet sidebar design #4283 [Ryzen 4]
