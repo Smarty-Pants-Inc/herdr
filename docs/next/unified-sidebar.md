@@ -150,10 +150,11 @@ repositories, while `issues_repo=.../smarty-dev` can track work for another
 product. Prefer assignment project ownership over guessing from issue repo.
 
 The supplied `org.json` has Smarty Pants, Paul/Kate org instances, and keeper
-project pins, but no `herdr-lead` pin and no complete Playful/TriStar catalog.
+project pins, but none for this repository's lead, and no complete catalog for
+the other orgs.
 Both principals belong under Smarty Pants; do not create separate Paul/Kate
 orgs. Put their root workspaces in an “Org agents” section within that org,
-without pretending they are product lanes. Obtain Playful/TriStar keys from
+without pretending they are product lanes. Obtain the keys of the other orgs from
 those orgs' own configuration or explicit owner mapping; never fabricate them.
 
 ### Remote lanes inherit the lead's project, not the host's repository name
